@@ -12,7 +12,7 @@
 
 **Shiri Mandir** is an enterprise-grade, multi-tenant Software-as-a-Service (SaaS) platform engineered for individual sacred temples and multi-branch religious trusts. The platform bridges ancient Vedic traditions with modern software engineering by enabling temples to offer seamless online puja bookings, sacred prasad delivery, and verified donations, while embedding strict legal, financial, and ethical compliance directly into database constraints and business workflows.
 
-To eliminate fragmentation and provide a single cohesive source of truth, this document consolidates all related functional capabilities into **10 Unified Functional Domains**.
+To eliminate fragmentation and provide a single cohesive source of truth, this document consolidates all related functional capabilities into **9 Unified Functional Domains** (with Payments, Webhooks, Cancellations & Refunds unified into a single Financial Engine).
 
 ---
 
@@ -220,9 +220,9 @@ To eliminate fragmentation and provide a single cohesive source of truth, this d
 
 ---
 
-## 6. Domain 6: Direct Payments, Cryptographic Webhooks & Financial Reconciliation
+## 6. Domain 6: Direct Payments, Cryptographic Webhooks, Cancellations & Statutory Refund Engine
 
-*Consolidates: Direct Settlement Routing, Payment Adapters, Timing-Safe HMAC SHA-256 Webhooks, Deduplication, and Quarantined Exceptions.*
+*Consolidates: Direct Settlement Routing, Payment Adapters, Timing-Safe HMAC SHA-256 Webhooks, Idempotency Deduplication, Quarantined Exceptions, Tiered Cancellation Policies, and Unauthorized Refund Defense.*
 
 ### 6.1 FR-PAY-001: Direct Merchant Settlement Routing
 * **Description:** Devotee payments do not pool into platform middleman accounts. Payments route directly to each individual temple's verified merchant bank account (Razorpay Route / Stripe Connect / Direct Bank Gateway).
@@ -260,6 +260,21 @@ To eliminate fragmentation and provide a single cohesive source of truth, this d
 * **Scenarios Handled:**
   1. **Amount/Currency Tampering (AT-05):** If a signed webhook reports ₹100 for a ₹2,150 booking, the payment is flagged as `reconciliation_required`, booking remains unconfirmed, and an exception is logged.
   2. **Post-Expiration Late Payments (AT-06):** If payment arrives after the 10-minute reservation expired and the slot was released, the booking is NOT silently resurrected; an automated refund is created, and an exception is logged.
+
+### 6.7 FR-REF-001: Automated Statutory Tiered Refund Calculator
+* **Description:** Cancellation refund amounts are evaluated programmatically based on the hours remaining before the scheduled puja:
+  * **More than 48 hours prior:** 100% refund of base amount (less actual payment gateway processing fee).
+  * **Between 24 and 48 hours prior:** 50% refund.
+  * **Less than 24 hours prior:** Strictly non-refundable due to priest procurement and perishable samagri preparation.
+
+### 6.8 FR-REF-002: Food Safety Refund Restrictions
+* **Description:** Once a prasad order has been prepared and dispatched by the temple kitchen, it is non-refundable under Food Safety & Hygiene regulations.
+
+### 6.9 FR-REF-003: Defense Against Unauthorized Staff Refunds (AT-08)
+* **Description:** Only authorized financial roles (`trust_admin`, `temple_admin`, `temple_accountant`) may issue refunds. Priests, puja managers, and unauthorized users are blocked.
+* **Critical Test AT-08 Guarantee:**
+  * An unauthorized staff member attempting to trigger a refund receives an immediate rejection.
+  * The unauthorized attempt is logged to the immutable audit trail (`refund.unauthorized_attempt`) with user ID, role, IP, and timestamp.
 
 ---
 
@@ -324,28 +339,7 @@ To eliminate fragmentation and provide a single cohesive source of truth, this d
 
 ---
 
-## 9. Domain 9: Statutory Cancellations, Refunds & Financial Integrity
-
-*Consolidates: Automated Tiered Refund Calculator, Scheduled Service Timeline Rules, and Unauthorized Refund Defense.*
-
-### 9.1 FR-REF-001: Automated Statutory Tiered Refund Calculator
-* **Description:** Cancellation refund amounts are evaluated programmatically based on the hours remaining before the scheduled puja:
-  * **More than 48 hours prior:** 100% refund of base amount (less actual payment gateway processing fee).
-  * **Between 24 and 48 hours prior:** 50% refund.
-  * **Less than 24 hours prior:** Strictly non-refundable due to priest procurement and perishable samagri preparation.
-
-### 9.2 FR-REF-002: Food Safety Refund Restrictions
-* **Description:** Once a prasad order has been prepared and dispatched by the temple kitchen, it is non-refundable under Food Safety & Hygiene regulations.
-
-### 9.3 FR-REF-003: Defense Against Unauthorized Staff Refunds (AT-08)
-* **Description:** Only authorized financial roles (`trust_admin`, `temple_admin`, `temple_accountant`) may issue refunds. Priests, puja managers, and unauthorized users are blocked.
-* **Critical Test AT-08 Guarantee:**
-  * An unauthorized staff member attempting to trigger a refund receives an immediate rejection.
-  * The unauthorized attempt is logged to the immutable audit trail (`refund.unauthorized_attempt`) with user ID, role, IP, and timestamp.
-
----
-
-## 10. Domain 10: Multi-Temple Reporting, Auditing, Platform Operations & Super Admin Governance
+## 9. Domain 9: Multi-Temple Reporting, Auditing, Platform Operations & Super Admin Governance
 
 *Consolidates: Timezone-Aware Financial Rollups, Immutable Audit Logs, Masked Data Export, SaaS Subscriptions, Support Cases, and Privileged Access.*
 

@@ -9,7 +9,7 @@ export async function seedDatabase() {
 
   // 1. Seed Users (with hashed passwords)
   const passwordHash = await bcrypt.hash('HarHarMahadev@123', 10);
-  
+
   // Devotee with completed profile and consent
   await query(`
     INSERT INTO users (id, name, email, password_hash, phone, role, gotra, rashi, nakshatra, profile_completed, consent_data_sharing, consent_timestamp, consent_ip_address)
@@ -31,7 +31,7 @@ export async function seedDatabase() {
     INSERT INTO users (name, email, password_hash, phone, role, gotra, rashi, nakshatra, profile_completed, consent_data_sharing)
     VALUES 
     ('Devotee Shiri Mandir', 'devotee@shirimandir.org', $1, '+919876500000', 'devotee', 'Kashyap', 'Dhanu', 'Moola', TRUE, TRUE)
-    ON CONFLICT (email) DO NOTHING;
+    ON CONFLICT (email) DO NOTHING; 
   `, [passwordHash]);
 
   // Temple Partner (Priest / Coordinator)
@@ -589,7 +589,7 @@ export async function seedDatabase() {
         'support_cases', 'privileged_access_sessions', 'platform_configurations', 'platform_subscriptions', 'alert_rules'
       ];
       for (const tbl of tables) {
-        await query(`SELECT setval(pg_get_serial_sequence('${tbl}', 'id'), COALESCE((SELECT MAX(id) FROM ${tbl}), 1), true);`).catch(() => {});
+        await query(`SELECT setval(pg_get_serial_sequence('${tbl}', 'id'), COALESCE((SELECT MAX(id) FROM ${tbl}), 1), true);`).catch(() => { });
       }
     } catch (seqErr) {
       console.warn('[SEED] Sequence sync notice:', seqErr.message);
